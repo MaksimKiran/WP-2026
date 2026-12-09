@@ -7,7 +7,8 @@ import java.util.List;
 public interface CategoryService {
     List<Category> listCategories();
     Category create(String name, String description);
-    Category update(String name, String description);
-    void delete(String name);
+    Category update(Long id, String name, String description);
+    void delete(Long id);
     List<Category> searchCategories(String text);
+    Category findById(Long id);
 }

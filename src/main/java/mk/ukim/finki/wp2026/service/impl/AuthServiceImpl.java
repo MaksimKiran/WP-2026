@@ -18,8 +18,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public User login(String username, String password) {
-        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {
-            throw new InvalidArgumentsException();
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new InvalidArgumentsException("Username or password is invalid!");
         }
         return userRepository.findByUsernameAndPassword(username, password)
                 .orElseThrow(InvalidUserCredentialsException::new);
@@ -27,12 +27,12 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public User register(String username, String password, String repeatPassword, String name, String surname) {
-        if (username == null || username.isEmpty() ||
-                password == null || password.isEmpty() ||
-                repeatPassword == null || repeatPassword.isEmpty() ||
-                name == null || name.isEmpty() ||
-                surname == null || surname.isEmpty()) {
-            throw new InvalidArgumentsException();
+        if (username == null || username.isBlank() ||
+                password == null || password.isBlank() ||
+                repeatPassword == null || repeatPassword.isBlank() ||
+                name == null || name.isBlank() ||
+                surname == null || surname.isBlank()) {
+            throw new InvalidArgumentsException("Username or password are invalid or repeat password failed!");
         }
         if (!password.equals(repeatPassword)) {
             throw new PasswordsDoNotMatchException();

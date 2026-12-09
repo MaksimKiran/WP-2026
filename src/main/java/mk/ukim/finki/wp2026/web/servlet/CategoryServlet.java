@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import mk.ukim.finki.wp2026.model.exceptions.InvalidArgumentsException;
 import mk.ukim.finki.wp2026.service.CategoryService;
 import org.thymeleaf.context.WebContext;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -46,7 +47,7 @@ public class CategoryServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             categoryService.create(req.getParameter("name"), req.getParameter("description"));
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidArgumentsException e) {
             resp.sendRedirect("/servlet/category?errorMessage=Invalid input for category");
             return;
         }

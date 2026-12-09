@@ -16,7 +16,7 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import java.io.IOException;
 
-@WebServlet(name = "loginServlet", urlPatterns = "/login")
+@WebServlet(name = "loginServlet", urlPatterns = "/servlet/login")
 public class LoginServlet extends HttpServlet {
     private final SpringTemplateEngine springTemplateEngine;
     private final AuthService authService;
@@ -33,7 +33,7 @@ public class LoginServlet extends HttpServlet {
                 .buildExchange(req, resp);
 
         WebContext context = new WebContext(webExchange);
-        springTemplateEngine.process("login.html", context, resp.getWriter());
+        springTemplateEngine.process("servlet/login.html", context, resp.getWriter());
     }
 
     @Override
@@ -48,7 +48,7 @@ public class LoginServlet extends HttpServlet {
             user = authService.login(req.getParameter("username"), req.getParameter("password"));
         } catch (InvalidArgumentsException | InvalidUserCredentialsException e) {
             context.setVariable("errorMessage", e.getMessage());
-            springTemplateEngine.process("login.html", context, resp.getWriter());
+            springTemplateEngine.process("servlet/login.html", context, resp.getWriter());
             return;
         }
 

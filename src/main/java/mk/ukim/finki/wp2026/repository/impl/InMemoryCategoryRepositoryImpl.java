@@ -5,7 +5,6 @@ import mk.ukim.finki.wp2026.model.Category;
 import mk.ukim.finki.wp2026.repository.CategoryRepository;
 import org.springframework.stereotype.Repository;
 
-import javax.xml.crypto.Data;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,7 +12,7 @@ import java.util.Optional;
 public class InMemoryCategoryRepositoryImpl implements CategoryRepository {
     @Override
     public Category save(Category category) {
-        DataHolder.categories.removeIf(c -> c.getName().equals(category.getName()));
+        DataHolder.categories.removeIf(c -> c.getId().equals(category.getId()));
         DataHolder.categories.add(category);
         return category;
     }
@@ -21,6 +20,13 @@ public class InMemoryCategoryRepositoryImpl implements CategoryRepository {
     @Override
     public List<Category> findAll() {
         return DataHolder.categories;
+    }
+
+    @Override
+    public Optional<Category> findById(Long id) {
+        return DataHolder.categories.stream()
+                .filter(c -> c.getId().equals(id))
+                .findFirst();
     }
 
     @Override
@@ -39,7 +45,9 @@ public class InMemoryCategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public void delete(String name) {
-        DataHolder.categories.removeIf(c -> c.getName().equals(name));
+    public void delete(Long id) {
+        DataHolder.categories.removeIf(c -> c.getId().equals(id));
     }
+
+
 }

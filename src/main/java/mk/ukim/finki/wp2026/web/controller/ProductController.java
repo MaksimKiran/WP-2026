@@ -1,0 +1,99 @@
+package mk.ukim.finki.wp2026.web.controller;
+
+import mk.ukim.finki.wp2026.model.Product;
+import mk.ukim.finki.wp2026.model.dto.ProductForm;
+import mk.ukim.finki.wp2026.model.enums.ProductLevel;
+import mk.ukim.finki.wp2026.model.exceptions.InvalidArgumentsException;
+import mk.ukim.finki.wp2026.service.CategoryService;
+import mk.ukim.finki.wp2026.service.ManufacturerService;
+import mk.ukim.finki.wp2026.service.ProductService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/products")
+public class ProductController {
+    private final ProductService productService;
+    private final CategoryService categoryService;
+    private final ManufacturerService manufacturerService;
+
+
+    public ProductController(ProductService productService, CategoryService categoryService, ManufacturerService manufacturerService) {
+        this.productService = productService;
+        this.categoryService = categoryService;
+        this.manufacturerService = manufacturerService;
+    }
+
+    @GetMapping
+    public String getProductPage(@RequestParam(required = false) String search, Model model) {
+        List<Product> products;
+        if (search != null && !search.isBlank()) {
+            products = productService.searchProducts(search);
+        } else {
+            products = productService.listProducts();
+        }
+
+        model.addAttribute("products", products);
+        model.addAttribute("search", search);
+        return "products";
+    }
+
+    @GetMapping("/add-form")
+    public String getAddProductPage(Model model) {
+        model.addAttribute("levels", ProductLevel.values());
+        model.addAttribute("categories", this.categoryService.listCategories());
+        model.addAttribute("manufacturers", this.manufacturerService.listManufacturers());
+        return "product-form";
+    }
+
+    @GetMapping("/edit-form/{id}")
+    public String getEditProductPage(@PathVariable Long id, Model model) {
+        model.addAttribute("product", productService.findById(id));
+        model.addAttribute("levels", ProductLevel.values());
+        model.addAttribute("categories", categoryService.listCategories());
+        model.addAttribute("manufacturers", manufacturerService.listManufacturers());
+        return "product-form";
+    }
+
+    @PostMapping
+    public String createProduct(ProductForm form, Model model) {
+        System.out.println(form);
+        try {
+            productService.create(form.name(), form.price(), form.quantity(), form.level(),
+                    form.categoryId(), form.manufacturerId());
+        } catch (InvalidArgumentsException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("levels", ProductLevel.values());
+            model.addAttribute("categories", categoryService.listCategories());
+            model.addAttribute("manufacturers", manufacturerService.listManufacturers());
+            return "product-form";                // show the form again, with the error
+        }
+
+        return "redirect:/products";              // Post-Redirect-Get
+    }
+
+    @PostMapping("/{id}")
+    public String updateProduct(@PathVariable Long id, ProductForm form, Model model) {
+        try {
+            this.productService.update(id, form.name(), form.price(), form.quantity(), form.level(), form.categoryId(), form.manufacturerId());
+        } catch (InvalidArgumentsException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("product", this.productService.findById(id));
+            model.addAttribute("levels", ProductLevel.values());
+            model.addAttribute("categories", this.categoryService.listCategories());
+            model.addAttribute("manufacturers", this.manufacturerService.listManufacturers());
+            return "product-form";
+        }
+
+        return "redirect:/products";
+    }
+
+    @PostMapping("/delete/{id}")
+    public String deleteProduct(@PathVariable Long id) {
+        this.productService.delete(id);
+        return "redirect:/products";
+    }
+}
