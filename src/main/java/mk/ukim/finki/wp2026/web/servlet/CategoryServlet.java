@@ -40,7 +40,7 @@ public class CategoryServlet extends HttpServlet {
         context.setVariable("categories", categoryService.listCategories());
         context.setVariable("errorMessage", req.getParameter("errorMessage"));
         context.setVariable("ipAddress", req.getRemoteAddr());
-        springTemplateEngine.process("categories.html", context, resp.getWriter());
+        springTemplateEngine.process("servlet/categories.html", context, resp.getWriter());
     }
 
     @Override

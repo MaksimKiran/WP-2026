@@ -1,10 +1,7 @@
 package mk.ukim.finki.wp2026.bootstrap;
 
 import jakarta.annotation.PostConstruct;
-import mk.ukim.finki.wp2026.model.Category;
-import mk.ukim.finki.wp2026.model.Manufacturer;
-import mk.ukim.finki.wp2026.model.Product;
-import mk.ukim.finki.wp2026.model.User;
+import mk.ukim.finki.wp2026.model.*;
 import mk.ukim.finki.wp2026.model.enums.ProductLevel;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +14,7 @@ public class DataHolder {
     public static List<User> users = null;
     public static List<Product> products = null;
     public static List<Manufacturer> manufacturers = null;
+    public static List<ShoppingCart> shoppingCarts = null;
 
 
     @PostConstruct
@@ -25,8 +23,9 @@ public class DataHolder {
         users = new ArrayList<>();
         products = new ArrayList<>();
         manufacturers = new ArrayList<>();
+        shoppingCarts = new ArrayList<>();
 
-        categories.add(new Category("Movies", "Movies Category"));
+        categories.add(new Category("Clothes", "Clothes Category"));
         categories.add(new Category("Books", "Books Category"));
 
         users.add(new User("elena.atanasoska", "ea", "Elena", "Atanasoska"));
@@ -38,7 +37,7 @@ public class DataHolder {
         manufacturers.add(new Manufacturer("Mango", "address3"));
 
         products.add(new Product("Sneakers 1", 50.0, 100, ProductLevel.NORMAL, categories.getFirst(), manufacturers.getFirst()));
-        products.add(new Product("Sneakers 2", 80.0, 40, ProductLevel.GOLD, categories.get(1), manufacturers.get(1)));
-
+        products.add(new Product("Sneakers 2", 80.0, 40, ProductLevel.GOLD, categories.getFirst(), manufacturers.get(1)));
+        products.add(new Product("Sneakers 3", 2500.00, 10, ProductLevel.DISCOUNT, categories.getFirst(), manufacturers.getFirst()));
     }
 }
